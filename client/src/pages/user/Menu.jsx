@@ -3,43 +3,55 @@ import { Link } from 'react-router-dom';
 import { api } from '../../api';
 import { useCart } from '../../hooks/useCart';
 import { useAuth } from '../../hooks/useAuth';
-import { Plus, Minus, ShoppingCart, ChefHat } from 'lucide-react';
+import { Plus, Minus, Heart, Sparkles } from 'lucide-react';
 
 const FOOD_EMOJIS = ['🍲', '🥘', '🍜', '🥗', '🍚', '🥤', '🍖', '🍗', '🥩', '🍳', '🥢', '🍱', '🍛', '🍝', '🥣', '☕'];
+const LOVE_DECORATIONS = ['💕', '💗', '💖', '✨', '🌸', '💝', '🩷'];
 
-function getEmoji(name, idx) {
-  // Deterministic emoji based on name
+function getEmoji(name) {
   let hash = 0;
   for (let i = 0; i < name.length; i++) hash = ((hash << 5) - hash) + name.charCodeAt(i);
   return FOOD_EMOJIS[Math.abs(hash) % FOOD_EMOJIS.length];
 }
 
-function MenuItemCard({ item, quantity, onAdd, onRemove }) {
+function LoveTag({ text }) {
   return (
-    <div className="card group hover:shadow-md transition-all duration-300 hover:-translate-y-0.5">
+    <span className="inline-flex items-center gap-1 text-xs bg-rose-50 text-rose-500 px-2 py-0.5 rounded-full border border-rose-100">
+      <span className="text-[10px]">💕</span>
+      {text}
+    </span>
+  );
+}
+
+function MenuItemCard({ item, quantity, onAdd, onRemove, index }) {
+  return (
+    <div className="card-hover animate-fadeInUp" style={{ animationDelay: `${index * 0.05}s` }}>
       <div className="p-4">
         <div className="flex items-start gap-3">
-          <div className="w-16 h-16 rounded-xl bg-gradient-to-br from-primary-100 to-primary-200 flex items-center justify-center text-3xl flex-shrink-0 group-hover:scale-110 transition-transform">
+          <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-rose-100 to-pink-100 flex items-center justify-center text-3xl flex-shrink-0 group-hover:scale-110 transition-transform shadow-inner">
             {getEmoji(item.name)}
           </div>
           <div className="flex-1 min-w-0">
-            <h3 className="font-bold text-dark truncate">{item.name}</h3>
-            <p className="text-sm text-gray-400 mt-0.5 line-clamp-2">{item.description}</p>
-            <div className="flex items-center justify-between mt-2">
-              <span className="text-primary-600 font-bold text-lg">¥{item.price}</span>
+            <div className="flex items-center gap-2">
+              <h3 className="font-bold text-dark truncate">{item.name}</h3>
+              {item.price <= 15 && <LoveTag text="超值" />}
+            </div>
+            <p className="text-sm text-rose-300 mt-0.5 line-clamp-2">{item.description || '用心制作的美味~'}</p>
+            <div className="flex items-center justify-between mt-3">
+              <span className="gradient-text font-bold text-lg">¥{item.price}</span>
               <div className="flex items-center gap-2">
                 {quantity > 0 ? (
                   <>
-                    <button onClick={onRemove} className="w-7 h-7 rounded-full bg-gray-100 hover:bg-primary-100 flex items-center justify-center text-gray-600 hover:text-primary-600 transition-colors">
+                    <button onClick={onRemove} className="w-8 h-8 rounded-full bg-rose-50 hover:bg-rose-100 flex items-center justify-center text-rose-500 transition-all duration-200 active:scale-90">
                       <Minus size={14} />
                     </button>
-                    <span className="w-6 text-center font-bold text-sm">{quantity}</span>
-                    <button onClick={onAdd} className="w-7 h-7 rounded-full bg-primary-500 hover:bg-primary-600 flex items-center justify-center text-white transition-colors">
+                    <span className="w-7 text-center font-bold text-rose-600 text-lg">{quantity}</span>
+                    <button onClick={onAdd} className="w-8 h-8 rounded-full bg-gradient-to-r from-rose-400 to-pink-400 hover:from-rose-500 hover:to-pink-500 flex items-center justify-center text-white shadow-md shadow-rose-200 transition-all duration-200 active:scale-90">
                       <Plus size={14} />
                     </button>
                   </>
                 ) : (
-                  <button onClick={onAdd} className="w-8 h-8 rounded-full bg-primary-500 hover:bg-primary-600 flex items-center justify-center text-white shadow-lg shadow-primary-200 transition-all active:scale-90">
+                  <button onClick={onAdd} className="w-9 h-9 rounded-full bg-gradient-to-r from-rose-400 to-pink-400 hover:from-rose-500 hover:to-pink-500 flex items-center justify-center text-white shadow-lg shadow-rose-200 transition-all duration-300 active:scale-90 hover:scale-110">
                     <Plus size={16} />
                   </button>
                 )}
@@ -77,34 +89,47 @@ export default function MenuPage() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center py-20">
-        <div className="animate-spin w-10 h-10 border-4 border-primary-500 border-t-transparent rounded-full" />
+      <div className="flex flex-col items-center justify-center py-20 gap-4">
+        <div className="text-5xl animate-heartbeat">💕</div>
+        <p className="text-rose-400 font-medium">正在准备美味~</p>
       </div>
     );
   }
 
   if (!menu.length) {
     return (
-      <div className="text-center py-20 text-gray-400">
-        <ChefHat size={48} className="mx-auto mb-4 opacity-50" />
-        <p className="text-lg">菜单正在准备中...</p>
+      <div className="text-center py-20 text-rose-300">
+        <div className="text-6xl mb-4">🌸</div>
+        <p className="text-lg font-medium">菜单正在精心准备中...</p>
+        <p className="text-sm mt-2 text-rose-200">马上就好哦~</p>
       </div>
     );
   }
 
   return (
-    <div className="pb-24">
+    <div className="pb-28">
+      {/* Hero Banner */}
+      <div className="px-4 pt-4 pb-2">
+        <div className="card bg-gradient-to-r from-rose-50 to-pink-50 border-rose-100 p-5 text-center relative overflow-hidden">
+          <div className="absolute top-2 left-4 text-2xl opacity-30 animate-float">💕</div>
+          <div className="absolute top-3 right-6 text-xl opacity-20 animate-float" style={{ animationDelay: '1s' }}>✨</div>
+          <div className="absolute bottom-2 left-1/4 text-lg opacity-20 animate-float" style={{ animationDelay: '0.5s' }}>🌸</div>
+          <h1 className="gradient-text text-2xl font-bold mb-1">今天想吃什么呀？</h1>
+          <p className="text-rose-300 text-sm">为你精心准备的每一道菜 💕</p>
+        </div>
+      </div>
+
       {/* Category Tabs */}
-      <div className="sticky top-14 z-30 bg-cream/90 backdrop-blur-sm border-b border-gray-100">
-        <div className="flex gap-1 px-4 py-2 overflow-x-auto scrollbar-hide">
+      <div className="sticky top-16 z-30 glass border-b border-rose-100/30">
+        <div className="flex gap-2 px-4 py-3 overflow-x-auto scrollbar-hide">
           {menu.map(cat => (
             <button
               key={cat.id}
               onClick={() => scrollToCategory(cat.id)}
-              className={`flex-shrink-0 px-4 py-1.5 rounded-full text-sm font-medium transition-all ${
+              className={`flex-shrink-0 px-4 py-2 rounded-2xl text-sm font-medium transition-all duration-300 ${
                 activeCategory === cat.id
-                  ? 'bg-primary-500 text-white shadow-md shadow-primary-200'
-                  : 'bg-white text-gray-600 hover:bg-primary-50 hover:text-primary-600'
+                  ? 'bg-gradient-to-r from-rose-400 to-pink-400 text-white shadow-md shadow-rose-200'
+                  : 'bg-white/60 text-rose-400 hover:bg-rose-50 hover:text-rose-500 border border-rose-100/50'
               }`}
             >
               {cat.name}
@@ -114,15 +139,17 @@ export default function MenuPage() {
       </div>
 
       {/* Menu Items */}
-      <div className="px-4 pt-2 space-y-6">
-        {menu.map(cat => (
-          <section key={cat.id} ref={el => categoryRefs.current[cat.id] = el}>
-            <h2 className="text-lg font-bold text-dark mb-3 flex items-center gap-2">
-              <span className="w-1 h-5 bg-primary-500 rounded-full" />
-              {cat.name}
-            </h2>
+      <div className="px-4 pt-3 space-y-6">
+        {menu.map((cat, catIdx) => (
+          <section key={cat.id} ref={el => categoryRefs.current[cat.id] = el} className="scroll-mt-28">
+            <div className="flex items-center gap-2 mb-3">
+              <span className="text-lg">✨</span>
+              <h2 className="text-lg font-bold text-dark">{cat.name}</h2>
+              <span className="text-rose-200 text-sm">·</span>
+              <span className="text-rose-300 text-sm">{cat.items.length}道菜</span>
+            </div>
             <div className="grid gap-3">
-              {cat.items.map(item => (
+              {cat.items.map((item, idx) => (
                 <MenuItemCard
                   key={item.id}
                   item={item}
@@ -133,6 +160,7 @@ export default function MenuPage() {
                     if (qty <= 1) removeItem(item.id);
                     else updateQuantity(item.id, qty - 1);
                   }}
+                  index={catIdx * 3 + idx}
                 />
               ))}
             </div>
@@ -140,19 +168,30 @@ export default function MenuPage() {
         ))}
       </div>
 
+      {/* Love message at bottom */}
+      <div className="text-center py-8 px-4">
+        <p className="text-rose-200 text-sm">— 每一道菜都是满满的爱 💕 —</p>
+      </div>
+
       {/* Floating Cart Bar */}
       {count > 0 && (
         <div className="fixed bottom-0 left-0 right-0 z-50 p-4">
           <div className="max-w-4xl mx-auto">
-            <Link to={user ? '/cart' : '/login'} className="flex items-center justify-between bg-dark hover:bg-gray-800 text-white rounded-2xl px-5 py-3.5 shadow-2xl transition-colors">
+            <Link to={user ? '/cart' : '/login'} className="flex items-center justify-between bg-gradient-to-r from-rose-400 via-pink-400 to-rose-400 hover:from-rose-500 hover:via-pink-500 hover:to-rose-500 text-white rounded-2xl px-6 py-4 shadow-2xl shadow-rose-300/50 transition-all duration-300 hover:shadow-rose-400/50">
               <div className="flex items-center gap-3">
                 <div className="relative">
-                  <ShoppingCart size={22} />
-                  <span className="absolute -top-2 -right-2 bg-red-500 text-xs w-5 h-5 flex items-center justify-center rounded-full font-bold">{count}</span>
+                  <Heart size={22} fill="white" />
+                  <span className="absolute -top-2 -right-2 bg-white text-rose-500 text-xs w-5 h-5 flex items-center justify-center rounded-full font-bold shadow">{count}</span>
                 </div>
-                <span className="font-medium">去结算</span>
+                <div>
+                  <span className="font-bold text-lg">去下单</span>
+                  <span className="text-white/80 text-sm ml-2">选好了~</span>
+                </div>
               </div>
-              <span className="text-xl font-bold">¥{total.toFixed(2)}</span>
+              <div className="flex items-center gap-2">
+                <span className="text-2xl font-bold">¥{total.toFixed(2)}</span>
+                <span className="text-xl">💕</span>
+              </div>
             </Link>
           </div>
         </div>

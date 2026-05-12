@@ -1,20 +1,20 @@
 import { useState, useEffect } from 'react';
 import { api } from '../../api';
-import { Clock, ChefHat, CheckCircle2, XCircle, RefreshCw } from 'lucide-react';
+import { Clock, ChefHat, CheckCircle2, XCircle, RefreshCw, Heart } from 'lucide-react';
 
 const STATUS_OPTIONS = [
   { value: '', label: '全部' },
-  { value: 'pending', label: '待处理' },
+  { value: 'pending', label: '等待中' },
   { value: 'preparing', label: '制作中' },
   { value: 'completed', label: '已完成' },
   { value: 'cancelled', label: '已取消' },
 ];
 
 const STATUS_STYLES = {
-  pending: 'bg-yellow-50 text-yellow-700 border-yellow-200',
-  preparing: 'bg-blue-50 text-blue-700 border-blue-200',
-  completed: 'bg-green-50 text-green-700 border-green-200',
-  cancelled: 'bg-red-50 text-red-700 border-red-200',
+  pending: 'bg-amber-50 text-amber-600 border-amber-200',
+  preparing: 'bg-blue-50 text-blue-600 border-blue-200',
+  completed: 'bg-green-50 text-green-600 border-green-200',
+  cancelled: 'bg-rose-50 text-rose-500 border-rose-200',
 };
 
 const STATUS_ICONS = {
@@ -48,22 +48,27 @@ export default function AdminOrders() {
   };
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 animate-fadeInUp">
       <div className="flex items-center justify-between">
-        <h1 className="text-xl font-bold text-dark">订单管理</h1>
-        <button onClick={load} className="p-2 text-gray-400 hover:text-primary-500 rounded-lg transition-colors">
+        <div className="flex items-center gap-2">
+          <h1 className="text-xl font-bold gradient-text">订单管理</h1>
+          <Heart size={18} className="text-rose-300" fill="currentColor" />
+        </div>
+        <button onClick={load} className="p-2 text-rose-300 hover:text-rose-500 rounded-xl transition-colors">
           <RefreshCw size={18} />
         </button>
       </div>
 
       {/* Filter Tabs */}
-      <div className="flex gap-1 overflow-x-auto">
+      <div className="flex gap-1.5 overflow-x-auto">
         {STATUS_OPTIONS.map(s => (
           <button
             key={s.value}
             onClick={() => setFilter(s.value)}
-            className={`flex-shrink-0 px-3 py-1.5 rounded-full text-sm font-medium transition-all ${
-              filter === s.value ? 'bg-primary-500 text-white' : 'bg-white text-gray-600 hover:bg-gray-50'
+            className={`flex-shrink-0 px-3.5 py-1.5 rounded-2xl text-sm font-medium transition-all duration-300 ${
+              filter === s.value
+                ? 'bg-gradient-to-r from-rose-400 to-pink-400 text-white shadow-md shadow-rose-200'
+                : 'bg-white/60 text-rose-400 hover:bg-rose-50 border border-rose-100/50'
             }`}
           >
             {s.label}
@@ -72,47 +77,50 @@ export default function AdminOrders() {
       </div>
 
       {loading ? (
-        <div className="flex items-center justify-center py-20"><div className="animate-spin w-8 h-8 border-4 border-primary-500 border-t-transparent rounded-full" /></div>
+        <div className="flex flex-col items-center justify-center py-20 gap-4">
+          <div className="text-5xl animate-heartbeat">💕</div>
+          <p className="text-rose-400">加载中~</p>
+        </div>
       ) : orders.length === 0 ? (
-        <div className="text-center py-16 text-gray-400">
-          <div className="text-5xl mb-4">📋</div>
-          <p>暂无订单</p>
+        <div className="text-center py-16 text-rose-300">
+          <div className="text-6xl mb-4">📋</div>
+          <p className="font-medium">暂无订单~</p>
         </div>
       ) : (
         orders.map(order => {
           const StatusIcon = STATUS_ICONS[order.status];
           const nextStatus = NEXT_STATUS[order.status];
           return (
-            <div key={order.id} className="card p-4 space-y-3">
+            <div key={order.id} className="card p-5 space-y-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <span className="text-sm font-bold text-dark">#{order.id}</span>
-                  <span className="text-sm text-gray-500">{order.username}</span>
-                  <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium border ${STATUS_STYLES[order.status]}`}>
+                  <span className="text-sm text-rose-400">{order.username}</span>
+                  <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium border ${STATUS_STYLES[order.status]}`}>
                     <StatusIcon size={12} />
                     {STATUS_OPTIONS.find(s => s.value === order.status)?.label}
                   </span>
                 </div>
-                <span className="text-xs text-gray-400">
+                <span className="text-xs text-rose-300">
                   {new Date(order.created_at).toLocaleString('zh-CN', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
                 </span>
               </div>
 
               <div className="flex items-center gap-4 text-sm">
-                <span className="text-gray-500">桌号: <span className="font-bold text-dark">{order.table_number}</span></span>
-                <span className="text-gray-500">总价: <span className="font-bold text-primary-600">¥{order.total_price}</span></span>
+                <span className="text-rose-400">桌号: <span className="font-bold text-rose-600">{order.table_number}</span></span>
+                <span className="text-rose-400">总价: <span className="font-bold gradient-text">¥{order.total_price}</span></span>
               </div>
 
-              <div className="bg-gray-50 rounded-xl p-3 space-y-1">
+              <div className="bg-rose-50/50 rounded-2xl p-3 space-y-1.5">
                 {order.items.map((item, idx) => (
                   <div key={idx} className="flex justify-between text-sm">
-                    <span className="text-gray-600">{item.name} × {item.quantity}</span>
-                    <span className="text-gray-500">¥{(item.price * item.quantity).toFixed(2)}</span>
+                    <span className="text-rose-500">{item.name} × {item.quantity}</span>
+                    <span className="text-rose-400">¥{(item.price * item.quantity).toFixed(2)}</span>
                   </div>
                 ))}
               </div>
 
-              {order.note && <div className="text-sm text-gray-400">备注: {order.note}</div>}
+              {order.note && <div className="text-sm text-rose-300 flex items-center gap-1">📝 {order.note}</div>}
 
               <div className="flex gap-2 pt-1">
                 {nextStatus && (
@@ -120,7 +128,7 @@ export default function AdminOrders() {
                     onClick={() => updateStatus(order.id, nextStatus)}
                     className="btn-primary text-sm flex-1"
                   >
-                    {nextStatus === 'preparing' ? '开始制作' : '标记完成'}
+                    {nextStatus === 'preparing' ? '开始制作 🍳' : '标记完成 ✅'}
                   </button>
                 )}
                 {order.status === 'pending' && (
